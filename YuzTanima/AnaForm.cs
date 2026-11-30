@@ -28,6 +28,13 @@ namespace YuzTanima
         public AnaForm()
         {
             InitializeComponent();
+
+            ornekPaneli.Baslat(_tanima, SonYuzuHazirla);
+            ornekPaneli.ModelDegisti += (_, _) =>
+            {
+                DurumYaz(_tanima.EgitimOzeti);
+                MevcutKareyiYenidenIsle();    // etiketler yeni modele göre güncellensin
+            };
         }
 
         private void AnaForm_Load(object sender, EventArgs e)
@@ -48,6 +55,28 @@ namespace YuzTanima
                 DurumYaz("Yüz algılama modeli yüklenemedi.");
             }
             BosEkraniGoster();
+            OncekiOrnekleriYukle();
+        }
+
+        /// <summary>
+        /// Önceki oturumlardan en az iki kişiye ait örnek kalmışsa modeli açılışta otomatik eğitir;
+        /// böylece her açılışta "Modeli Eğit"e basmak gerekmez. Başarısız olursa sessizce geçilir.
+        /// </summary>
+        private void OncekiOrnekleriYukle()
+        {
+            try
+            {
+                if (_tanima.Kisiler().Count(k => k.OrnekSayisi > 0) >= 2)
+                {
+                    _tanima.Egit();
+                    ornekPaneli.Yenile();
+                    DurumYaz($"Önceki örneklerle model eğitildi. {_tanima.EgitimOzeti}");
+                }
+            }
+            catch (YuzHatasi)
+            {
+                // Bozuk örnek vb.: kullanıcı isterse "Modeli Eğit" ile yeniden dener ve hata mesajını görür.
+            }
         }
 
         private void AnaForm_FormClosing(object sender, FormClosingEventArgs e)
@@ -229,6 +258,23 @@ namespace YuzTanima
             ListeyiGuncelle(yuzler);
             lblDurum.Text = $"{(_kamera.Acik ? "Kamera açık" : "Görüntü")}  ·  {yuzler.Count} yüz algılandı" +
                             (_tanima.Egitildi ? "  ·  tanıma açık" : "");
+        }
+
+        /// <summary>Model eğitilince veya eşik değişince, durağan kareyi yeni ayarlarla yeniden işler.</summary>
+        private void MevcutKareyiYenidenIsle()
+        {
+            if (_guncelKare != null && !_kamera.Acik)
+            {
+                KareyiIsle(_guncelKare);
+            }
+        }
+
+        /// <summary>Örnek eklemek için karedeki en büyük yüzü hazırlar (ornekPaneli bunu çağırır).</summary>
+        private Mat? SonYuzuHazirla()
+        {
+            return _guncelKare != null && _isleyici != null
+                ? _isleyici.EnBuyukYuzuHazirla(_guncelKare, _guncelYuzler)
+                : null;
         }
 
         private void ListeyiGuncelle(IReadOnlyList<AlgilananYuz> yuzler)

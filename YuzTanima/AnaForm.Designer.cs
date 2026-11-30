@@ -38,6 +38,7 @@ namespace YuzTanima
             btnGoruntuSec = new Button();
             btnYuzleriKaydet = new Button();
             tlpSag = new TableLayoutPanel();
+            ornekPaneli = new OrnekPaneli();
             grpYuzler = new GroupBox();
             lvYuzler = new ListView();
             colSira = new ColumnHeader();
@@ -144,12 +145,20 @@ namespace YuzTanima
             //
             tlpSag.ColumnCount = 1;
             tlpSag.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tlpSag.Controls.Add(grpYuzler, 0, 0);
+            tlpSag.Controls.Add(ornekPaneli, 0, 0);
+            tlpSag.Controls.Add(grpYuzler, 0, 1);
             tlpSag.Dock = DockStyle.Fill;
             tlpSag.Name = "tlpSag";
-            tlpSag.RowCount = 1;
+            tlpSag.RowCount = 2;
+            tlpSag.RowStyles.Add(new RowStyle(SizeType.Absolute, 500F));
             tlpSag.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             tlpSag.TabIndex = 1;
+            //
+            // ornekPaneli
+            //
+            ornekPaneli.Dock = DockStyle.Fill;
+            ornekPaneli.Name = "ornekPaneli";
+            ornekPaneli.TabIndex = 0;
             //
             // grpYuzler
             //
@@ -246,6 +255,7 @@ namespace YuzTanima
         private Button btnGoruntuSec;
         private Button btnYuzleriKaydet;
         private TableLayoutPanel tlpSag;
+        private OrnekPaneli ornekPaneli;
         private GroupBox grpYuzler;
         private ListView lvYuzler;
         private ColumnHeader colSira;
